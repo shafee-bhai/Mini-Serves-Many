@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Search Results for "{{ query }}"</h2>
+
+{% if restaurants %}
+<h3>Restaurants</h3>
+<div class="features-grid">
+    {% for r in restaurants %}
+    <div class="feature-card">
+        <h4><a href="{{ url_for('main.restaurant_details', restaurant_id=r.id) }}">{{ r.name }}</a></h4>
+        <p>{{ r.cuisine_type }}</p>
+        <p>{{ r.address }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if items %}
+<h3>Dishes</h3>
+<div class="features-grid">
+    {% for item in items %}
+    <div class="feature-card">
+        <h4>{{ item.name }}</h4>
+        <p>by <a href="{{ url_for('main.restaurant_details', restaurant_id=item.restaurant.id) }}">{{
+                item.restaurant.name }}</a></p>
+        <p>${{ item.price }}</p>
+        {% if item.is_available %}
+        <a href="{{ url_for('main.add_to_cart', item_id=item.id) }}" class="btn btn-sm btn-primary">Add to Cart</a>
+        {% else %}
+        <span style="color:red; font-weight:bold;">Sold Out</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if not restaurants and not items %}
+<p>No results found.</p>
+{% endif %}
+{% endblock %}

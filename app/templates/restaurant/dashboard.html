@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>{{ restaurant.name }} Dashboard</h2>
+    <div class="status-control">
+        <form action="{{ url_for('restaurant.update_status') }}" method="post" style="display:inline-block;">
+            <label>Current Status: <strong>{{ restaurant.rush_hour_status }}</strong></label>
+            <select name="status" onchange="this.form.submit()">
+                <option value="Quiet" {% if restaurant.rush_hour_status=='Quiet' %}selected{% endif %}>Quiet</option>
+                <option value="Busy" {% if restaurant.rush_hour_status=='Busy' %}selected{% endif %}>Busy</option>
+                <option value="Peak" {% if restaurant.rush_hour_status=='Peak' %}selected{% endif %}>Peak</option>
+            </select>
+        </form>
+    </div>
+    <a href="{{ url_for('restaurant.add_item') }}" class="btn btn-primary">Add Menu Item</a>
+</div>
+
+<div class="orders-list" style="margin-bottom: 2rem;">
+    <h3>Incoming Orders</h3>
+    {% if orders %}
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.customer.username }}</td>
+                <td>{{ order.items_snapshot }}</td>
+                <td>${{ order.total_price }}</td>
+                <td>
+                    <div class="order-status-control">
+                        <form action="{{ url_for('restaurant.update_order_status', order_id=order.id) }}" method="post">
+                            <select name="status" onchange="this.form.submit()">
+                                <option value="Order Received" {% if order.status=='Order Received' %}selected{% endif
+                                    %}>Received</option>
+                                <option value="In Kitchen" {% if order.status=='In Kitchen' %}selected{% endif %}>In
+                                    Kitchen</option>
+                                <option value="Ready for Pickup" {% if order.status=='Ready for Pickup' %}selected{%
+                                    endif %}>Ready</option>
+                                <option value="Delivered" {% if order.status=='Delivered' %}selected{% endif %}>
+                                    Delivered</option>
+                            </select>
+                            <noscript><button type="submit">Update</button></noscript>
+                        </form>
+                    </div>
+                </td>
+                <td>{{ order.timestamp.strftime('%H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No active orders.</p>
+    {% endif %}
+</div>
+
+<div class="menu-list">
+    <h3>Your Menu</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th>Availability</th>
+                <th>Offers</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in menu_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>${{ item.price }}</td>
+                <td>{{ item.category }}</td>
+                <td>
+                    <a href="{{ url_for('restaurant.toggle_availability', item_id=item.id) }}">
+                        {% if item.is_available %}
+                        <span style="color: green;">In Stock</span>
+                        {% else %}
+                        <span style="color: red;">Sold Out</span>
+                        {% endif %}
+                    </a>
+                </td>
+                <td>
+                    <form action="{{ url_for('restaurant.update_deal', item_id=item.id) }}" method="post"
+                        style="display:inline;">
+                        <input type="hidden" name="action" value="toggle">
+                        <button type="submit" style="background:none; border:none; padding:0; cursor:pointer;">
+                            {% if item.is_deal %}
+                            <span class="badge success">Offer Active ({{ item.discount_percentage }}%)</span>
+                            {% else %}
+                            <span style="color: grey; text-decoration:underline;">Make Offer</span>
+                            {% endif %}
+                        </button>
+                    </form>
+                </td>
+                <td>
+                    <a href="{{ url_for('restaurant.delete_item', item_id=item.id) }}"
+                        onclick="return confirm('Are you sure?')">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

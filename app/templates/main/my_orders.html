@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>My Orders</h2>
+{% if orders %}
+<div class="features-grid">
+    {% for order in orders %}
+    <div class="feature-card">
+        <h4>Order #{{ order.id }}</h4>
+        <p><strong>Restaurant:</strong> {{ order.restaurant.name }}</p>
+        <p><strong>Status:</strong>
+            <span
+                style="font-weight:bold; color: {% if order.status == 'Delivered' %}green{% elif order.status == 'Order Received' %}orange{% else %}blue{% endif %};">
+                {{ order.status }}
+            </span>
+        </p>
+        <p><strong>Total:</strong> ${{ order.total_price }}</p>
+        <p><strong>Date:</strong> {{ order.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p><strong>Items:</strong> {{ order.items_snapshot }}</p>
+
+        {% if order.status == 'Delivered' %}
+        <p><em>Your food has arrived! Bon appétit!</em></p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No orders yet.</p>
+{% endif %}
+{% endblock %}

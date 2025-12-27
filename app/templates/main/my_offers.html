@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if current_user.role == 'restaurant' %}
+<h2>Manage Your Offers</h2>
+<p class="text-muted">Select items to discount and set the percentage.</p>
+
+<div class="dashboard-section">
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Price</th>
+                <th>Discount (%)</th>
+                <th>New Price</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <form action="{{ url_for('restaurant.update_deal', item_id=item.id) }}" method="post">
+                    <input type="hidden" name="action" value="update">
+                    <td>{{ item.name }}</td>
+                    <td>${{ item.price }}</td>
+                    <td>
+                        <input type="number" name="discount" value="{{ item.discount_percentage }}" min="0" max="100"
+                            style="width:60px; padding:0.3rem;">
+                    </td>
+                    <td>
+                        {% if item.is_deal %}
+                        ${{ "%.2f"|format(item.price * (1 - item.discount_percentage/100)) }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <label class="switch">
+                            <input type="checkbox" name="is_deal" {% if item.is_deal %}checked{% endif %}
+                                onchange="this.form.submit()">
+                            <span class="slider round"></span>
+                        </label>
+                        {% if item.is_deal %}
+                        <span class="badge success">Active</span>
+                        {% else %}
+                        <span class="badge" style="color:#aaa; border:1px solid #ddd;">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button type="submit" class="btn btn-sm btn-primary">Update</button>
+                    </td>
+                </form>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<hr style="margin: 3rem 0;">
+{% endif %}
+
+<h2>{% if current_user.role == 'restaurant' %}All Deals (User View){% else %}My Offers{% endif %}</h2>
+<p class="text-muted">Exclusive deals from your favorite restaurants.</p>
+
+{% if offers %}
+<div class="features-grid">
+    {% for item in offers %}
+    <div class="feature-card">
+        <h4>{{ item.name }}</h4>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="badge success" style="margin-bottom:0.5rem;">{{ item.discount_percentage }}% Off</span>
+            <span class="badge busy" style="margin-bottom:0.5rem; font-size:0.75em;">{{ item.category }}</span>
+        </div>
+
+        <p>{{ item.description }}</p>
+        <p>
+            <strong>Price:</strong>
+            <span style="text-decoration: line-through; color: #999;">${{ item.price }}</span>
+            <span style="color: var(--primary-color); font-weight:bold; font-size:1.2em;">
+                ${{ "%.2f"|format(item.price * (1 - item.discount_percentage/100)) }}
+            </span>
+        </p>
+        <p><em>by {{ item.restaurant.name }}</em></p>
+
+        <div class="card-footer">
+            <a href="{{ url_for('main.restaurant_details', restaurant_id=item.restaurant.id) }}">View</a>
+            <a href="{{ url_for('main.add_to_cart', item_id=item.id) }}" class="btn btn-primary">Add to Cart</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center; padding:3rem;">
+    <p>No special offers at the moment. Check back soon!</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Browse Menu</a>
+</div>
+{% endif %}
+{% endblock %}

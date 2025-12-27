@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>Hungry? We got you.</h1>
+    <p>Order from your favorite local restaurants with ease.</p>
+    <form class="search-bar" action="{{ url_for('main.search') }}">
+        <input type="text" name="q" placeholder="Search for food or restaurants...">
+        <button type="submit"><i class="fas fa-search"></i></button>
+    </form>
+    <div class="actions">
+        <a href="{{ url_for('main.feeling_lucky') }}" class="btn btn-primary">Feeling Lucky <i
+                class="fas fa-dice"></i></a>
+    </div>
+</div>
+
+<div class="features-grid">
+    <div class="feature-card">
+        <h3>Today's Pick</h3>
+        {% if todays_pick %}
+        <h4>{{ todays_pick.name }}</h4>
+        <p>{{ todays_pick.description }}</p>
+        <p>At {{ todays_pick.restaurant.name }}</p>
+        <div class="actions">
+            <a href="{{ url_for('main.restaurant_details', restaurant_id=todays_pick.restaurant.id) }}">View Details</a>
+            {% if todays_pick.is_available %}
+            <a href="{{ url_for('main.add_to_cart', item_id=todays_pick.id) }}" class="btn btn-primary">Add to Cart</a>
+            {% else %}
+            <span style="color:red; font-weight:bold;">Sold Out</span>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No recommendations today.</p>
+        {% endif %}
+    </div>
+    <div class="feature-card">
+        <h3>Lovely Deals</h3>
+        {% for item in lovely_deals %}
+        <div>
+            <h4>{{ item.name }}</h4>
+            <p>{{ item.description }}</p>
+            <p>
+                <strong>Price:</strong>
+                {% if item.is_deal %}
+                <span style="text-decoration: line-through; color: #999;">${{ item.price }}</span>
+                <span style="color: var(--primary-color); font-weight:bold;">
+                    ${{ "%.2f"|format(item.price * (1 - item.discount_percentage/100)) }}
+                </span>
+                <span class="badge success" style="margin-left:5px;">{{ item.discount_percentage }}% Off</span>
+                {% else %}
+                ${{ item.price }}
+                {% endif %}
+            </p>
+
+            <div class="card-footer">
+                <small>at {{ item.restaurant.name }}</small>
+                {% if item.is_available %}
+                <a href="{{ url_for('main.add_to_cart', item_id=item.id) }}" class="btn btn-sm btn-secondary"
+                    style="float:right;">Add</a>
+                {% else %}
+                <span style="float:right; color:red; font-size:0.8em;">Sold Out</span>
+                {% endif %}
+            </div>
+        </div>
+        <hr>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

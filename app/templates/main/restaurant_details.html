@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="restaurant-header">
+    <h1>{{ restaurant.name }}</h1>
+    <p>{{ restaurant.cuisine_type }} | {{ restaurant.address }}</p>
+    <div class="rush-hour">
+        Current Status: <span class="badge {{ restaurant.rush_hour_status.lower() }}">{{ restaurant.rush_hour_status
+            }}</span>
+    </div>
+</div>
+
+<div class="menu-sections">
+    {% for category, items in menu.items() %}
+    <h3>{{ category }}</h3>
+    <div class="features-grid">
+        {% for item in items %}
+        <div class="feature-card menu-item">
+            <h4>{{ item.name }}</h4>
+            <p>{{ item.description }}</p>
+            <p><strong>${{ item.price }}</strong></p>
+            {% if item.calories %}
+            <small>Calories: {{ item.calories }} | Protein: {{ item.protein }}g</small>
+            {% endif %}
+            <br>
+            {% if item.is_available %}
+            <a href="{{ url_for('main.add_to_cart', item_id=item.id) }}" class="btn btn-primary">Add to Cart</a>
+            {% else %}
+            <span style="color: red;">Sold Out</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+
+<div class="reviews-section">
+    <h3>Reviews</h3>
+    <div class="features-grid">
+        {% for review in reviews %}
+        <div class="feature-card">
+            <p><strong>{{ review.author.username }}</strong> rated: {{ review.rating }}/5</p>
+            <p>{{ review.comment }}</p>
+            <small>{{ review.timestamp.strftime('%Y-%m-%d') }}</small>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <h4>Leave a Review</h4>
+    <form action="{{ url_for('main.add_review', restaurant_id=restaurant.id) }}" method="post">
+        <div class="form-group">
+            <label for="rating">Rating (1-5)</label>
+            <input type="number" id="rating" name="rating" min="1" max="5" required>
+        </div>
+        <div class="form-group">
+            <label for="comment">Comment</label>
+            <textarea name="comment" id="comment" rows="3" style="width:100%"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Review</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
